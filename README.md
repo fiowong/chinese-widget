@@ -8,17 +8,30 @@ connection once it's installed.
 
 ## Words
 
-5,829 words: everything in level 5 or 6 of any of these lists:
+9,561 words in total.
+
+**5,829 from the official lists:** everything in level 5 or 6 of any of these:
 
 - HSK 3.0 (2021), levels 5 and 6
 - the newer revision of the HSK 3.0 list, levels 5 and 6
 - HSK 2.0, levels 5 and 6
 
+**3,732 from your own word lists** (`data/extra_words.json`):
+
+- 116 words from the MandarinBean HSK 5 and HSK 6 PDFs that the lists above
+  don't have at levels 5–6 (word lists differ a little between publishers)
+- 870 HSK 7–9 words from your study notes
+- 2,746 other words from your study notes, mostly with CC-CEDICT
+  definitions. 212 aren't in CC-CEDICT, so they use the English from your
+  notes, with generated pinyin.
+
+Words from your notes that are officially HSK 1–4 (401) are left out.
+
 Each word's label shows its level in both systems, for example
-`HSK 3.0 · 5  2.0 · 6`. If a word is only in one system, only that level is shown.
+`HSK 3.0 · 5  2.0 · 6`. Words that aren't in any HSK list say `From your notes`.
 
 Every word is shown once, in shuffled order, before any word repeats
-(about two years at one word every 3 hours).
+(a bit over three years at one word every 3 hours).
 
 ## Install on your iPhone
 
@@ -62,9 +75,26 @@ after the hour.
 
 ## Rebuilding the word list
 
+You need the HSK data and, for your own word lists, CC-CEDICT, `pdftotext`
+(from poppler) and `pip install pypinyin`.
+
 ```bash
 git clone --depth 1 https://github.com/drkameleon/complete-hsk-vocabulary /tmp/hsk
 ```
+
+```bash
+curl -L https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz | gunzip > /tmp/cedict.txt
+```
+
+To add words from your own lists (re-run this whenever your notes grow):
+
+```bash
+python3 scripts/import_extra.py --hsk /tmp/hsk/complete.json --cedict /tmp/cedict.txt --pdf "HSK-5-Vocabulary.pdf:5" --pdf "HSK-6-Vocabulary.pdf:6" --notes "HSK_生词.docx"
+```
+
+This writes `data/extra_words.json`. The number after each PDF is its HSK
+level. In the notes, text in [square brackets] is treated as an example
+sentence and skipped. Then build the widget:
 
 ```bash
 python3 scripts/build.py /tmp/hsk/complete.json

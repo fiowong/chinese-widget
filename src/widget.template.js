@@ -13,8 +13,11 @@
 //
 // Word data: complete-hsk-vocabulary by Yanis Zafirópulos (MIT licence),
 // https://github.com/drkameleon/complete-hsk-vocabulary
+// Extra words from your own word lists and notes; meanings from CC-CEDICT
+// (CC BY-SA 4.0) or from the notes themselves.
 // Each word: [simplified, pinyin, meaning, HSK 3.0 level, HSK 2.0 level]
-// (level 0 means the word is not in that list; 7 means HSK 3.0 levels 7–9).
+// (level 0 means the word is not in that list; 7 means HSK 3.0 levels 7–9;
+// a word in neither list came from your notes).
 
 const WORDS = /*WORDS*/[];
 
@@ -92,7 +95,7 @@ function levelText(word) {
   const parts = [];
   if (word.v3) parts.push("3.0 · " + (word.v3 >= 7 ? "7–9" : word.v3));
   if (word.v2) parts.push("2.0 · " + word.v2);
-  return "HSK " + parts.join("  ");
+  return parts.length ? "HSK " + parts.join("  ") : "From your notes";
 }
 
 function timeText(date) {
