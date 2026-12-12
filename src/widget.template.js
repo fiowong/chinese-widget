@@ -11,6 +11,10 @@
 //   hours=N    a new word every N hours (1, 2, 3, 4, 6, 8, 12 or 24; default 3)
 //   Example:   quiz, hours=2
 //
+// Words only change between 6 am and midnight. The word showing at midnight
+// stays up overnight, and the next one appears at 6 am. To change this, edit
+// FIRST_HOUR below.
+//
 // Word data: complete-hsk-vocabulary by Yanis Zafirópulos (MIT licence),
 // https://github.com/drkameleon/complete-hsk-vocabulary
 // Extra words from your own word lists and notes; meanings from CC-CEDICT
@@ -37,7 +41,10 @@ function parseSettings(raw) {
 
 // Every word is shown once, in a shuffled order, before any word repeats.
 // The order depends only on the clock, so the widget and the app always agree.
+// Each day has slots starting at FIRST_HOUR and then every `hours` hours until
+// midnight; from midnight until FIRST_HOUR the day's last word stays up.
 
+const FIRST_HOUR = 6; // words change from 6 am; none change between midnight and 6 am
 const START = new Date(2026, 0, 1); // local midnight, 1 Jan 2026
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -50,14 +57,22 @@ function daysSinceStart(date) {
   return Math.round((midnight - START) / DAY_MS); // round: days can be 23 or 25 h long
 }
 
+function slotsPerDay(hours) {
+  return Math.ceil((24 - FIRST_HOUR) / hours); // e.g. 3 h: 6, 9, 12, 15, 18, 21
+}
+
 function slotAt(date, hours) {
-  return daysSinceStart(date) * (24 / hours) + Math.floor(date.getHours() / hours);
+  const perDay = slotsPerDay(hours);
+  const day = daysSinceStart(date);
+  if (date.getHours() < FIRST_HOUR) return day * perDay - 1; // overnight: yesterday's last word
+  return day * perDay + Math.floor((date.getHours() - FIRST_HOUR) / hours);
 }
 
 function slotStart(slot, hours) {
-  const perDay = 24 / hours;
+  const perDay = slotsPerDay(hours);
   const day = Math.floor(slot / perDay);
-  return new Date(START.getFullYear(), START.getMonth(), START.getDate() + day, mod(slot, perDay) * hours);
+  return new Date(START.getFullYear(), START.getMonth(), START.getDate() + day,
+    FIRST_HOUR + mod(slot, perDay) * hours);
 }
 
 function seededRandom(seed) {
@@ -245,7 +260,7 @@ async function showList(settings, now) {
 
   const header = new UITableRow();
   header.isHeader = true;
-  header.addText("HSK 5–6 words", `A new word every ${settings.hours} h · tap a word for its dictionary page`);
+  header.addText("HSK 5–6 words", `A new word every ${settings.hours} h from ${FIRST_HOUR}:00 to midnight · tap a word for its dictionary page`);
   table.addRow(header);
 
   for (let i = 0; i < 12; i++) {

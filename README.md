@@ -31,7 +31,7 @@ Each word's label shows its level in both systems, for example
 `HSK 3.0 · 5  2.0 · 6`. Words that aren't in any HSK list say `From your notes`.
 
 Every word is shown once, in shuffled order, before any word repeats
-(a bit over three years at one word every 3 hours).
+(about 4 years at 6 words a day).
 
 ## Install on your iPhone
 
@@ -55,6 +55,10 @@ In **Edit Widget**, the **Parameter** field accepts (comma-separated):
 |---|---|
 | `quiz` | hides the meaning; tap the widget to see it |
 | `hours=N` | a new word every N hours: 1, 2, 3, 4, 6, 8, 12 or 24 (default 3) |
+
+Words only change between 6 am and midnight: the word showing at midnight
+stays up overnight, and the next one appears at 6 am. To change the start
+hour, edit `FIRST_HOUR` near the top of the script.
 
 Example: `quiz, hours=2`
 
